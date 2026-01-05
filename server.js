@@ -30,6 +30,7 @@ app.get("/", async (req, res) => {
 });
 
 app.use("/todos", todos);
+// app.use("/auth", auth); 
 
 app.listen(PORT, async () => {
   await initMongoDb();
