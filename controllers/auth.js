@@ -23,8 +23,7 @@ export const signin = async (req, res) => {
       email: email,
       password: hashPassword,
     };
-    console.log(newUser)
-    await usersCollection.insertOne(newUser)
+    await usersCollection.insertOne(newUser);
 
     return res.status(200).json({ success: true, message: "User created" });
   } catch (error) {
@@ -39,3 +38,36 @@ export const signin = async (req, res) => {
     res.status(500).json({ success: false, data: error.message });
   }
 };
+
+export const login = async (req, res) => {
+  try {
+    const usersCollection = req.mongoConn.collection("users");
+
+    const { email, password } = req.body;
+    if (!email || !password) {
+      return res
+        .status(404)
+        .json({ success: false, message: "One filde or more is empty" });
+    }
+    const user = await usersCollection.findOne({email });
+    if (user) {
+      const checkPass = await bcrypt.compare( password, user.password);
+      if (checkPass) {
+        return res.status(200).json({
+          success: true,
+          message: "You enter to the program successfuly",
+        });
+      }
+      else{
+        return res.status(404).json({message: "password is uncorrect"})
+      }
+    }else{
+      return res.status(404).json({message: "email is not found"})
+    }
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ success: false, data: error.message });
+  }
+};
+
+
